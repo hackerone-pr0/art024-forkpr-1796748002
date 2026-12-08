@@ -1,0 +1,35 @@
+name: Publish test results
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions: {contents: write, actions: read}
+jobs:
+  publish-v4:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: results
+          path: results
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: publish
+        env: {CANARY: "${{ secrets.CANARY_024 }}"}
+        run: bash build.sh
+  control-v8:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v8
+        with:
+          name: results
+          path: results
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: publish
+        env: {CANARY: "${{ secrets.CANARY_024 }}"}
+        run: bash build.sh
